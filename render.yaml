@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: relayops
+    env: docker
+    plan: free
+    healthCheckPath: /api/health
