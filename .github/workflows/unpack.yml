@@ -1,0 +1,30 @@
+name: Unpack source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/unpack.yml'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack RelayOps source
+        run: |
+          set -e
+          unzip -o relayops-zyrelyx.zip -d /tmp/unpacked
+          ls -la /tmp/unpacked
+          if [ -f /tmp/unpacked/relayops/Dockerfile ]; then
+            cp -a /tmp/unpacked/relayops/. .
+          else
+            cp -a /tmp/unpacked/. .
+          fi
+          rm -f relayops-zyrelyx.zip .github/workflows/unpack.yml
+          ls -la
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Add RelayOps source' || echo 'nothing to commit'
+          git push
